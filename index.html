@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>💚 Lobito 💚</title>
+
+<style>
+body {
+    margin: 0;
+    background: linear-gradient(#ffd6e7, #fff);
+    overflow: hidden;
+    font-family: Arial;
+}
+canvas {
+    display: block;
+    margin: auto;
+    background: #fff;
+    border: 3px solid pink;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="600" height="300"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let gameState = "start"; // start | playing | gameover | win
+
+let player = { x: 50, y: 200, w: 30, h: 30, dy: 0, jumping: false };
+
+let hearts = [
+    { x: 200, y: 220 },
+    { x: 350, y: 180 },
+    { x: 500, y: 220 }
+];
+
+let obstacles = [
+    { x: 200, y: 200 },
+    { x: 260, y: 150 },
+    { x: 320, y: 220 },
+    { x: 380, y: 180 },
+    { x: 440, y: 210 },
+    { x: 500, y: 160 }
+];
+
+let score = 0;
+let messageIndex = 0;
+let lastMessageChange = 0;
+
+let messages = [
+    "💬 Te extraño muchooo 🥺",
+    "💬 Quiero mimitos!",
+    "💬 Ven por mi 💚",
+    "💬 Tengo hambrecita!!"
+];
+
+document.addEventListener("keydown", e => {
+
+    if (e.code === "Enter" && gameState === "start") {
+        gameState = "playing";
+    }
+
+    if (e.code === "ArrowRight") player.x += 20;
+    if (e.code === "ArrowLeft") player.x -= 20;
+    if (e.code === "ArrowDown") player.y += 20;
+    if (e.code === "ArrowUp") player.y -= 20;
+
+    if (e.code === "KeyR") location.reload();
+});
+
+function drawPlayer() {
+    ctx.font = "30px Arial";
+    ctx.fillText("🐺", player.x, player.y);
+}
+
+function drawHearts() {
+    ctx.font = "20px Arial";
+    hearts.forEach(h => {
+        ctx.fillText("💖", h.x, h.y);
+    });
+}
+
+function drawObstacles() {
+    ctx.font = "25px Arial";
+    obstacles.forEach(o => {
+        ctx.fillText("🕒", o.x, o.y);
+    });
+}
+
+function update() {
+
+    if (player.y > canvas.height - 20) player.y = canvas.height - 20;
+	if (player.y < 0) player.y = 0;
+
+    // Colisión con corazones
+    hearts = hearts.filter(h => {
+        if (Math.abs(player.x - h.x) < 20 && Math.abs(player.y - h.y) < 20) {
+            score++;
+            return false;
+        }
+        return true;
+    });
+
+    // Colisión con obstáculos
+    obstacles.forEach(o => {
+        if (Math.abs(player.x - o.x) < 20 && Math.abs(player.y - o.y) < 20) {
+            gameState = "gameover";
+        }
+    });
+
+    // Ganar
+    if (score === 3) {
+        gameState = "win";
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (gameState === "start") {
+        ctx.fillStyle = "black";
+        ctx.font = "24px Arial";
+        ctx.fillText("💚 Sólo porque es 30 de Marzo 💚", 120, 120);
+        ctx.font = "16px Arial";
+        ctx.fillText("Presiona ENTER para comenzar", 170, 160);
+		
+		requestAnimationFrame(draw);
+        return;
+    }
+
+    if (gameState === "gameover") {
+        ctx.fillStyle = "red";
+        ctx.font = "22px Arial";
+        ctx.fillText("💔 No fue suficiente esta vez… 🥺", 90, 130);
+        ctx.font = "16px Arial";
+        ctx.fillText("Pero si de verdad me quieres… presiona R", 120, 170);
+		
+		requestAnimationFrame(draw);
+        return;
+    }
+
+    if (gameState === "win") {
+        ctx.fillStyle = "green";
+        ctx.font = "22px Arial";
+        ctx.fillText("💚 Me encantas!!! Lobito Precioso", 120, 150);
+		
+		requestAnimationFrame(draw);
+        return;
+    }
+
+    // 🎮 JUEGO NORMAL
+    drawPlayer();
+    drawHearts();
+    drawObstacles();
+
+    ctx.fillStyle = "black";
+    ctx.fillText("Corazones: " + score, 10, 20);
+
+    if (Date.now() - lastMessageChange > 800) {
+        messageIndex = (messageIndex + 1) % messages.length;
+        lastMessageChange = Date.now();
+    }
+
+    ctx.fillText(messages[messageIndex], 150, 50);
+
+    if (gameState === "playing") {
+        update();
+    }
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>
